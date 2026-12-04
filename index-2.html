@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Christmas Card</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow: hidden;
+      background: #071a3a;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    .card {
+      position: relative;
+      width: min(600px, 100%);
+      min-height: 700px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(255,255,255,.35);
+      border-radius: 22px;
+      background: radial-gradient(ellipse at 50% 35%, #173b69 0%, #0b2146 55%, #06152e 100%);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+    h1 {
+      position: absolute;
+      top: 28px;
+      z-index: 2;
+      margin: 0;
+      text-align: center;
+      font-size: clamp(25px, 6vw, 36px);
+      text-shadow: 0 2px 10px rgba(0,0,0,.35);
+    }
+    .tree {
+      position: relative;
+      width: 310px;
+      height: 390px;
+      margin-top: 35px;
+    }
+    .branch {
+      position: absolute;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-left: solid transparent;
+      border-right: solid transparent;
+      border-bottom: solid #176b3a;
+      filter: drop-shadow(0 5px 2px rgba(0,0,0,.2));
+    }
+    .branch.one { top: 175px; border-left-width: 115px; border-right-width: 115px; border-bottom-width: 145px; }
+    .branch.two { top: 95px; border-left-width: 90px; border-right-width: 90px; border-bottom-width: 135px; }
+    .branch.three { top: 22px; border-left-width: 65px; border-right-width: 65px; border-bottom-width: 125px; }
+    .trunk {
+      position: absolute;
+      top: 305px;
+      left: 50%;
+      width: 48px;
+      height: 75px;
+      transform: translateX(-50%);
+      background: #80502d;
+      border-radius: 3px;
+    }
+    .star {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ffd84a;
+      font-size: 48px;
+      text-shadow: 0 0 18px #ffd84a;
+      z-index: 2;
+    }
+    .light {
+      position: absolute;
+      z-index: 3;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      box-shadow: 0 0 13px currentColor;
+      animation: glow 1.2s infinite alternate;
+    }
+    .l1 { left: 95px; top: 220px; color: #ff6b6b; background: currentColor; }
+    .l2 { left: 195px; top: 235px; color: #53d8ff; background: currentColor; animation-delay: .3s; }
+    .l3 { left: 125px; top: 165px; color: #ffd166; background: currentColor; animation-delay: .6s; }
+    .l4 { left: 185px; top: 135px; color: #ff8bd1; background: currentColor; animation-delay: .9s; }
+    .l5 { left: 150px; top: 85px; color: #a8ff78; background: currentColor; animation-delay: .2s; }
+    .l6 { left: 145px; top: 270px; color: #ffffff; background: currentColor; animation-delay: .5s; }
+    @keyframes glow { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.2); } }
+    .message {
+      z-index: 2;
+      margin: 0 16px 35px;
+      text-align: center;
+      font-size: clamp(23px, 5vw, 30px);
+      font-weight: bold;
+      text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    }
+    .controls {
+      position: absolute;
+      bottom: 12px;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+      padding: 0 12px;
+    }
+    input, button {
+      border: 0;
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+    input { width: 170px; }
+    button { cursor: pointer; color: #082044; background: #ffe08a; font-weight: bold; }
+    button:hover { background: #fff0bd; }
+    #snow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .music-note { color: rgba(255,255,255,.8); font-size: 12px; }
+    @media (max-height: 760px) {
+      .card { min-height: 620px; }
+      .tree { transform: scale(.85); margin-top: 0; margin-bottom: -35px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <h1>🎄 Merry Christmas 🎄</h1>
+    <div class="tree" aria-label="A Christmas tree with colourful lights">
+      <div class="star">★</div>
+      <div class="branch one"></div>
+      <div class="branch two"></div>
+      <div class="branch three"></div>
+      <div class="trunk"></div>
+      <span class="light l1"></span>
+      <span class="light l2"></span>
+      <span class="light l3"></span>
+      <span class="light l4"></span>
+      <span class="light l5"></span>
+      <span class="light l6"></span>
+    </div>
+    <p class="message" id="message">Merry Christmas!</p>
+    <div class="controls">
+      <input id="nameInput" type="text" maxlength="30" placeholder="Who is the card for?">
+      <button id="updateButton" type="button">Update card</button>
+      <label class="music-note">Optional music: <input id="musicFile" type="file" accept="audio/*" style="width:155px;padding:5px"></label>
+      <button id="musicButton" type="button">Play music</button>
+    </div>
+    <audio id="music" loop></audio>
+  </main>
+  <script>
+    // Falling snow
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      flakes = Array.from({length: 65}, () => ({
+        x: Math.random() * rect.width,
+        y: Math.random() * rect.height,
+        size: Math.random() * 3 + 1,
+        speed: Math.random() * 2 + 1
+      }));
+    }
+
+    function animateSnow() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "white";
+      flakes.forEach(flake => {
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
+        ctx.fill();
+        flake.y += flake.speed;
+        if (flake.y > height) {
+          flake.y = -5;
+          flake.x = Math.random() * width;
+        }
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    animateSnow();
+
+    // Personalise the greeting
+    const nameInput = document.getElementById("nameInput");
+    const message = document.getElementById("message");
+    document.getElementById("updateButton").addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      message.textContent = name ? `Merry Christmas, ${name}!` : "Merry Christmas!";
+    });
+    nameInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") document.getElementById("updateButton").click();
+    });
+
+    // Browsers need the visitor to choose a music file and press Play.
+    const music = document.getElementById("music");
+    const musicFile = document.getElementById("musicFile");
+    const musicButton = document.getElementById("musicButton");
+    musicFile.addEventListener("change", () => {
+      if (music.src) URL.revokeObjectURL(music.src);
+      if (musicFile.files.length) {
+        music.src = URL.createObjectURL(musicFile.files[0]);
+        musicButton.textContent = "Play music";
+      }
+    });
+    musicButton.addEventListener("click", async () => {
+      if (!music.src) {
+        alert("Choose a music file first.");
+        return;
+      }
+      if (music.paused) {
+        try {
+          await music.play();
+          musicButton.textContent = "Pause music";
+        } catch (error) {
+          alert("The music could not be played. Try choosing the audio file again.");
+        }
+      } else {
+        music.pause();
+        musicButton.textContent = "Play music";
+      }
+    });
+    music.addEventListener("ended", () => musicButton.textContent = "Play music");
+  </script>
+</body>
+</html>
